@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مغامرة الحروف والأرقام - الروضة</title>
+  <style>
+    :root {
+      --bg: #f4f8ff;
+      --card: #ffffff;
+      --primary: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --accent: #ec4899;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: "Tajawal", "Cairo", system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eff6ff 0%, #fdf2f8 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+
+    header {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+      color: #fff;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 { margin: 0; font-size: 1.7rem; }
+    header p { margin: 4px 0 0; opacity: 0.95; font-size: 0.98rem; }
+
+    .score-box {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    main { padding: 28px 24px 34px; }
+
+    .card {
+      background: #f8fbff;
+      border: 2px dashed #bfdbfe;
+      border-radius: 24px;
+      padding: 26px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .prompt-text {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 8px 0 18px;
+    }
+
+    .sequence {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .tile {
+      min-width: 78px;
+      height: 78px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: #fff;
+      border: 3px solid #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.18s;
+    }
+
+    .tile.missing {
+      background: #fef3c7;
+      border-color: var(--warning);
+      color: #b45309;
+    }
+
+    .tile.selected {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: #065f46;
+      opacity: 0.65;
+    }
+
+    .tile.shake {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #991b1b;
+      animation: shake 0.35s ease;
+    }
+
+    .slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 14px 0 10px;
+    }
+
+    .slot {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      background: #fff;
+      border: 3px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .slot.filled {
+      border-style: solid;
+      border-color: var(--success);
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .slot.next {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .options {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .opt-btn {
+      min-width: 78px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .opt-btn:hover { border-color: var(--primary); background: #eff6ff; }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-soft { background: #e2e8f0; color: var(--text); }
+
+    .letter-input {
+      width: 110px;
+      height: 110px;
+      font-size: 3.2rem;
+      text-align: center;
+      font-weight: 800;
+      border: 3px solid var(--primary);
+      border-radius: 22px;
+      outline: none;
+      background: #fff;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      min-height: 36px;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .ok { color: #059669; }
+    .no { color: #dc2626; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(6px); }
+      75% { transform: translateX(-6px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>🌟 مغامرة الحروف والأرقام</h1>
+        <p>مراجعة الروضة: الحروف (أ – ش) مد قصير وطويل • الأرقام (٠ – ١٠)</p>
+      </div>
+      <div class="score-box">⭐ النجوم: <span id="score">٠</span></div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-mode="missing-letter">١. الحرف الناقص</button>
+      <button class="tab-btn" data-mode="listen-write">٢. استمع واكتب</button>
+      <button class="tab-btn" data-mode="missing-number">٣. الرقم الناقص</button>
+      <button class="tab-btn" data-mode="sort-numbers">٤. رتّب الأرقام</button>
+    </nav>
+
+    <main>
+      <div id="stage" class="card"></div>
+    </main>
+  </div>
+
+  <script>
+    const LETTERS = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش"];
+    const FORMS = [
+      { base: "بَ", type: "مد قصير (فتحة)", speak: "باء فتحة" },
+      { base: "بِ", type: "مد قصير (كسرة)", speak: "باء كسرة" },
+      { base: "بُ", type: "مد قصير (ضمة)", speak: "باء ضمة" },
+      { base: "بَا", type: "مد طويل (ألف)", speak: "با مد بالألف" },
+      { base: "بِي", type: "مد طويل (ياء)", speak: "بي مد بالياء" },
+      { base: "بُو", type: "مد طويل (واو)", speak: "بو مد بالواو" },
+      { base: "سَ", type: "مد قصير (فتحة)", speak: "سين فتحة" },
+      { base: "سَا", type: "مد طويل (ألف)", speak: "سا مد بالألف" },
+      { base: "شِ", type: "مد قصير (كسرة)", speak: "شين كسرة" },
+      { base: "شُو", type: "مد طويل (واو)", speak: "شو مد بالواو" },
+      { base: "جَ", type: "مد قصير (فتحة)", speak: "جيم فتحة" },
+      { base: "جَا", type: "مد طويل (ألف)", speak: "جا مد بالألف" },
+      { base: "حُ", type: "مد قصير (ضمة)", speak: "حاء ضمة" },
+      { base: "حِي", type: "مد طويل (ياء)", speak: "حي مد بالياء" },
+      { base: "دَ", type: "مد قصير (فتحة)", speak: "دال فتحة" },
+      { base: "دُو", type: "مد طويل (واو)", speak: "دو مد بالواو" }
+    ];
+
+    const LETTER_NAMES = {
+      "أ": "ألف", "ب": "باء", "ت": "تاء", "ث": "ثاء",
+      "ج": "جيم", "ح": "حاء", "خ": "خاء", "د": "دال",
+      "ذ": "ذال", "ر": "راء", "ز": "زاي", "س": "سين",
+      "ش": "شين"
+    };
+
+    const ARABIC_DIGITS = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩","١٠"];
+    const NUMBER_WORDS = ["صفر","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"];
+
+    const state = {
+      mode: "missing-letter",
+      score: 0,
+      current: null,
+      selectedSort: [],
+      audioCtx: null
+    };
+
+    const stage = document.getElementById("stage");
+    const scoreEl = document.getElementById("score");
+
+    function toArabicDigits(n) {
+      return ARABIC_DIGITS[n] ?? String(n);
+    }
+
+    function addStar() {
+      state.score += 1;
+      scoreEl.textContent = toArabicDigits(state.score);
+      localStorage.setItem("kg_stars", String(state.score));
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ar-SA";
+      utter.rate = 0.78;
+      utter.pitch = 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
+      if (arVoice) utter.voice = arVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playClapSound() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!state.audioCtx) state.audioCtx = new AudioCtx();
+      const ctx = state.audioCtx;
+      if (ctx.state === "suspended") ctx.resume();
+
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.001, now + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.24);
+      });
+
+      [0.05, 0.2, 0.35, 0.5, 0.65].forEach(offset => {
+        const len = Math.floor(ctx.sampleRate * 0.08);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1850;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.35, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.08);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now + offset);
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function render() {
+      if (state.mode === "missing-letter") renderMissingLetter();
+      else if (state.mode === "listen-write") renderListenWrite();
+      else if (state.mode === "missing-number") renderMissingNumber();
+      else if (state.mode === "sort-numbers") renderSortNumbers();
+    }
+
+    function attachChoiceButtons(choices, answer, speakOnCorrect) {
+      const wrap = document.createElement("div");
+      wrap.className = "options";
+      choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = c;
+        btn.addEventListener("click", () => {
+          const fb = document.getElementById("feedback");
+          if (String(c).trim() === String(answer).trim()) {
+            addStar();
+            playClapSound();
+            setTimeout(() => speakText(speakOnCorrect || "أحسنتِ، إجابة صحيحة"), 450);
+            fb.innerHTML = `<span class="ok">👏🎉 أحسنتِ! إجابة صحيحة</span>`;
+            setTimeout(render, 1800);
+          } else {
+            fb.innerHTML = `<span class="no">حاول مرة أخرى 💪</span>`;
+            speakText("حاول مرة أخرى");
+          }
+        });
+        wrap.appendChild(btn);
+      });
+      stage.appendChild(wrap);
+    }
+
+    function renderMissingLetter() {
+      const useForms = Math.random() > 0.45;
+      let seq, answer, choices, badge, prompt, speakTarget;
+
+      if (useForms) {
+        const start = Math.floor(Math.random() * (FORMS.length - 4));
+        const slice = FORMS.slice(start, start + 4);
+        const missIdx = Math.floor(Math.random() * 4);
+        answer = slice[missIdx].base;
+        speakTarget = slice[missIdx].speak;
+        seq = slice.map((item, idx) => idx === missIdx ? "؟" : item.base);
+        badge = "الحروف بالحركات والمدود";
+        prompt = `أكمل الحرف الناقص (${slice[missIdx].type})`;
+        choices = shuffle([...new Set([answer, ...shuffle(FORMS).slice(0, 3).map(x => x.base)])]);
+      } else {
+        const start = Math.floor(Math.random() * (LETTERS.length - 4));
+        const slice = LETTERS.slice(start, start + 4);
+        const missIdx = Math.floor(Math.random() * 4);
+        answer = slice[missIdx];
+        speakTarget = LETTER_NAMES[answer];
+        seq = slice.map((ch, idx) => idx === missIdx ? "؟" : ch);
+        badge = "تسلسل الحروف (أ – ش)";
+        prompt = "ما الحرف الناقص في القطار؟";
+        choices = shuffle([...new Set([answer, ...shuffle(LETTERS).slice(0, 3)])]);
+      }
+
+      state.current = { answer, speakTarget };
+      stage.innerHTML = `
+        <span class="badge">${badge}</span>
+        <div class="prompt-text">${prompt}</div>
+        <div class="sequence">
+          ${seq.map(item => `<div class="tile ${item === "؟" ? "missing" : ""}">${item}</div>`).join("")}
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="hearBtn">🔊 اسمع الحرف</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      `;
+      document.getElementById("hearBtn").addEventListener("click", () => speakText(speakTarget));
+      const fb = document.getElementById("feedback");
+      stage.removeChild(fb);
+      attachChoiceButtons(choices, answer, `أحسنتِ، ${speakTarget}`);
+      stage.appendChild(fb);
+    }
+
+    function renderListenWrite() {
+      const target = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+      const speakTarget = LETTER_NAMES[target];
+      state.current = { answer: target, speakTarget };
+      stage.innerHTML = `
+        <span class="badge">الاستماع والكتابة</span>
+        <div class="prompt-text">اضغط على زر الصوت ثم اكتب الحرف الذي تسمعه</div>
+        <div class="actions">
+          <button class="btn btn-primary" id="listenBtn">🔊 استمع للحرف</button>
+        </div>
+        <div style="margin-top:20px;">
+          <input id="letterInput" class="letter-input" maxlength="1" placeholder="؟" autocomplete="off" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-success" id="checkBtn">تحقق</button>
+          <button class="btn btn-soft" id="nextBtn">سؤال جديد</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      `;
+
+      document.getElementById("listenBtn").addEventListener("click", () => speakText(speakTarget));
+      document.getElementById("nextBtn").addEventListener("click", render);
+      document.getElementById("checkBtn").addEventListener("click", () => {
+        const val = (document.getElementById("letterInput").value || "").trim();
+        const fb = document.getElementById("feedback");
+        if (!val) return;
+        if (val === target) {
+          addStar();
+          playClapSound();
+          setTimeout(() => speakText(`رائع، كتبت الحرف ${speakTarget}`), 450);
+          fb.innerHTML = `<span class="ok">👏🌟 رائع! كتبت الحرف (${val}) صح</span>`;
+          setTimeout(render, 1800);
+        } else {
+          fb.innerHTML = `<span class="no">قريب! حاول مرة أخرى</span>`;
+          speakText("حاول مرة أخرى");
+        }
+      });
+    }
+
+    function renderMissingNumber() {
+      const nums = [0,1,2,3,4,5,6,7,8,9,10];
+      const start = Math.floor(Math.random() * 7);
+      const slice = nums.slice(start, start + 5);
+      const missIdx = Math.floor(Math.random() * 5);
+      const answerNum = slice[missIdx];
+      const answerGlyph = toArabicDigits(answerNum);
+      const answerWord = NUMBER_WORDS[answerNum];
+      state.current = { answer: answerGlyph, speakTarget: answerWord };
+
+      const pool = shuffle(nums.filter(n => n !== answerNum)).slice(0, 3);
+      const choices = shuffle([answerNum, ...pool]).map(toArabicDigits);
+
+      stage.innerHTML = `
+        <span class="badge">الأرقام العربية (٠ – ١٠)</span>
+        <div class="prompt-text">ما الرقم الناقص؟</div>
+        <div class="sequence">
+          ${slice.map((n, idx) => `<div class="tile ${idx === missIdx ? "missing" : ""}">${idx === missIdx ? "؟" : toArabicDigits(n)}</div>`).join("")}
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="hearNumBtn">🔊 اسمع الرقم</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      `;
+      document.getElementById("hearNumBtn").addEventListener("click", () => speakText(answerWord));
+      const fb = document.getElementById("feedback");
+      stage.removeChild(fb);
+      attachChoiceButtons(choices, answerGlyph, `ممتاز، الرقم ${answerWord}`);
+      stage.appendChild(fb);
+    }
+
+    function renderSortNumbers() {
+      const nums = [0,1,2,3,4,5,6,7,8,9,10];
+      const start = Math.floor(Math.random() * 7);
+      const target = nums.slice(start, start + 4);
+      const scrambled = shuffle(target);
+      state.current = { target };
+      state.selectedSort = [];
+
+      stage.innerHTML = `
+        <span class="badge">ترتيب الأرقام (من الأصغر للأكبر)</span>
+        <div class="prompt-text">اختر الأرقام بالترتيب داخل الخانات</div>
+        <div class="slots" id="sortSlots">
+          ${target.map((_, i) => `<div class="slot ${i === 0 ? "next" : ""}" id="slot-${i}">${toArabicDigits(i + 1)}</div>`).join("")}
+        </div>
+        <div class="sequence" id="sortPool"></div>
+        <div class="actions">
+          <button class="btn btn-primary" id="hintSortBtn">🔊 اسمع التلميح</button>
+          <button class="btn btn-soft" id="retrySortBtn">إعادة نفس الأرقام</button>
+          <button class="btn btn-soft" id="newSortBtn">أرقام جديدة</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      `;
+
+      const poolEl = document.getElementById("sortPool");
+      const fb = document.getElementById("feedback");
+
+      const updateSlots = () => {
+        target.forEach((_, i) => {
+          const slot = document.getElementById(`slot-${i}`);
+          slot.className = "slot";
+          if (i < state.selectedSort.length) {
+            slot.classList.add("filled");
+            slot.textContent = toArabicDigits(state.selectedSort[i]);
+          } else {
+            slot.textContent = "؟";
+            if (i === state.selectedSort.length) slot.classList.add("next");
+          }
+        });
+      };
+
+      scrambled.forEach(n => {
+        const btn = document.createElement("button");
+        btn.className = "tile";
+        btn.textContent = toArabicDigits(n);
+        btn.addEventListener("click", () => {
+          if (btn.disabled) return;
+          const expected = target[state.selectedSort.length];
+          if (n === expected) {
+            btn.disabled = true;
+            btn.classList.add("selected");
+            state.selectedSort.push(n);
+            updateSlots();
+            fb.innerHTML = `<span class="ok">جميل! ${NUMBER_WORDS[n]}</span>`;
+            speakText(NUMBER_WORDS[n]);
+
+            if (state.selectedSort.length === target.length) {
+              addStar();
+              playClapSound();
+              setTimeout(() => speakText("ممتاز! رتّبت الأرقام صح"), 450);
+              fb.innerHTML = `<span class="ok">👏 ممتاز! رتّبت الأرقام صح</span>`;
+              setTimeout(renderSortNumbers, 1800);
+            }
+          } else {
+            btn.classList.add("shake");
+            fb.innerHTML = `<span class="no">جرّب الأصغر الآن</span>`;
+            speakText("جرّب الأصغر الآن");
+            setTimeout(() => btn.classList.remove("shake"), 400);
+          }
+        });
+        poolEl.appendChild(btn);
+      });
+
+      document.getElementById("hintSortBtn").addEventListener("click", () => {
+        const nextNum = target[state.selectedSort.length];
+        speakText(`ابحث عن الرقم ${NUMBER_WORDS[nextNum]}`);
+      });
+
+      document.getElementById("retrySortBtn").addEventListener("click", () => {
+        state.selectedSort = [];
+        updateSlots();
+        fb.textContent = "";
+        poolEl.querySelectorAll("button").forEach(b => {
+          b.disabled = false;
+          b.className = "tile";
+        });
+      });
+
+      document.getElementById("newSortBtn").addEventListener("click", renderSortNumbers);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    const saved = Number(localStorage.getItem("kg_stars") || 0);
+    state.score = saved;
+    scoreEl.textContent = toArabicDigits(saved);
+    render();
+  </script>
+</body>
+</html>
